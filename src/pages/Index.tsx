@@ -8,7 +8,7 @@ import { Impact } from "@/components/Impact";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-secondary/30 to-background">
+    <div className="min-h-screen bg-gradient-to-b from-background via-secondary/30 to-background pt-16">
       <Hero />
       <Solution />
       <AQIDashboard />

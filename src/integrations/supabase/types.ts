@@ -14,7 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      community_reports: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          latitude: number | null
+          location_name: string | null
+          longitude: number | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      health_logs: {
+        Row: {
+          aqi_level: number | null
+          created_at: string
+          date: string
+          id: string
+          notes: string | null
+          symptoms: Json
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          aqi_level?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          symptoms?: Json
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          aqi_level?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          symptoms?: Json
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          age: number | null
+          created_at: string
+          favorite_locations: Json | null
+          full_name: string | null
+          health_conditions: string[] | null
+          id: string
+          sensitivity_level: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          age?: number | null
+          created_at?: string
+          favorite_locations?: Json | null
+          full_name?: string | null
+          health_conditions?: string[] | null
+          id?: string
+          sensitivity_level?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          age?: number | null
+          created_at?: string
+          favorite_locations?: Json | null
+          full_name?: string | null
+          health_conditions?: string[] | null
+          id?: string
+          sensitivity_level?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
