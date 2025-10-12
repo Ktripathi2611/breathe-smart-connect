@@ -50,6 +50,16 @@ export const AQIDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  
+  // Popular cities to show when search is empty
+  const popularCities = [
+    { id: "pop-1", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
+    { id: "pop-2", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
+    { id: "pop-3", name: "Beijing", country: "China", lat: 39.9042, lon: 116.4074 },
+    { id: "pop-4", name: "Los Angeles", country: "USA", lat: 34.0522, lon: -118.2437 },
+  ];
 
   // Get user's current location
   const getUserLocation = () => {
@@ -103,68 +113,110 @@ export const AQIDashboard = () => {
     }
   };
 
-  const searchLocations = async () => {
-    if (!searchQuery.trim()) return;
+  // Comprehensive city database
+  const cityDatabase = [
+    // India
+    { id: "in-1", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
+    { id: "in-2", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
+    { id: "in-3", name: "Bangalore", country: "India", lat: 12.9716, lon: 77.5946 },
+    { id: "in-4", name: "Kolkata", country: "India", lat: 22.5726, lon: 88.3639 },
+    { id: "in-5", name: "Chennai", country: "India", lat: 13.0827, lon: 80.2707 },
+    { id: "in-6", name: "Hyderabad", country: "India", lat: 17.3850, lon: 78.4867 },
+    { id: "in-7", name: "Pune", country: "India", lat: 18.5204, lon: 73.8567 },
+    { id: "in-8", name: "Ahmedabad", country: "India", lat: 23.0225, lon: 72.5714 },
+    { id: "in-9", name: "Jaipur", country: "India", lat: 26.9124, lon: 75.7873 },
+    { id: "in-10", name: "Lucknow", country: "India", lat: 26.8467, lon: 80.9462 },
+    { id: "in-11", name: "Kanpur", country: "India", lat: 26.4499, lon: 80.3319 },
+    { id: "in-12", name: "Nagpur", country: "India", lat: 21.1458, lon: 79.0882 },
+    { id: "in-13", name: "Indore", country: "India", lat: 22.7196, lon: 75.8577 },
+    { id: "in-14", name: "Bhopal", country: "India", lat: 23.2599, lon: 77.4126 },
+    { id: "in-15", name: "Patna", country: "India", lat: 25.5941, lon: 85.1376 },
     
-    setSearchLoading(true);
-    try {
-      // Comprehensive city database
-      const cityDatabase = [
-        // India
-        { id: "in-1", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
-        { id: "in-2", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
-        { id: "in-3", name: "Bangalore", country: "India", lat: 12.9716, lon: 77.5946 },
-        { id: "in-4", name: "Kolkata", country: "India", lat: 22.5726, lon: 88.3639 },
-        { id: "in-5", name: "Chennai", country: "India", lat: 13.0827, lon: 80.2707 },
-        { id: "in-6", name: "Hyderabad", country: "India", lat: 17.3850, lon: 78.4867 },
-        { id: "in-7", name: "Pune", country: "India", lat: 18.5204, lon: 73.8567 },
-        { id: "in-8", name: "Ahmedabad", country: "India", lat: 23.0225, lon: 72.5714 },
-        { id: "in-9", name: "Jaipur", country: "India", lat: 26.9124, lon: 75.7873 },
-        { id: "in-10", name: "Lucknow", country: "India", lat: 26.8467, lon: 80.9462 },
-        
-        // USA
-        { id: "us-1", name: "New York", country: "USA", lat: 40.7128, lon: -74.0060 },
-        { id: "us-2", name: "Los Angeles", country: "USA", lat: 34.0522, lon: -118.2437 },
-        { id: "us-3", name: "Chicago", country: "USA", lat: 41.8781, lon: -87.6298 },
-        { id: "us-4", name: "Houston", country: "USA", lat: 29.7604, lon: -95.3698 },
-        { id: "us-5", name: "San Francisco", country: "USA", lat: 37.7749, lon: -122.4194 },
-        
-        // China
-        { id: "cn-1", name: "Beijing", country: "China", lat: 39.9042, lon: 116.4074 },
-        { id: "cn-2", name: "Shanghai", country: "China", lat: 31.2304, lon: 121.4737 },
-        { id: "cn-3", name: "Guangzhou", country: "China", lat: 23.1291, lon: 113.2644 },
-        { id: "cn-4", name: "Shenzhen", country: "China", lat: 22.5431, lon: 114.0579 },
-        
-        // Europe
-        { id: "eu-1", name: "London", country: "UK", lat: 51.5074, lon: -0.1278 },
-        { id: "eu-2", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
-        { id: "eu-3", name: "Berlin", country: "Germany", lat: 52.5200, lon: 13.4050 },
-        { id: "eu-4", name: "Madrid", country: "Spain", lat: 40.4168, lon: -3.7038 },
-        { id: "eu-5", name: "Rome", country: "Italy", lat: 41.9028, lon: 12.4964 },
-        
-        // Other Asia
-        { id: "as-1", name: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503 },
-        { id: "as-2", name: "Seoul", country: "South Korea", lat: 37.5665, lon: 126.9780 },
-        { id: "as-3", name: "Bangkok", country: "Thailand", lat: 13.7563, lon: 100.5018 },
-        { id: "as-4", name: "Singapore", country: "Singapore", lat: 1.3521, lon: 103.8198 },
-        { id: "as-5", name: "Dubai", country: "UAE", lat: 25.2048, lon: 55.2708 },
-        
-        // Australia
-        { id: "au-1", name: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093 },
-        { id: "au-2", name: "Melbourne", country: "Australia", lat: -37.8136, lon: 144.9631 },
-      ];
-      
-      const filtered = cityDatabase.filter(city => 
-        city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        city.country.toLowerCase().includes(searchQuery.toLowerCase())
-      ).slice(0, 8);
-      
-      setSearchResults(filtered);
-    } catch (error) {
-      console.error("Error searching locations:", error);
-    } finally {
-      setSearchLoading(false);
+    // USA
+    { id: "us-1", name: "New York", country: "USA", lat: 40.7128, lon: -74.0060 },
+    { id: "us-2", name: "Los Angeles", country: "USA", lat: 34.0522, lon: -118.2437 },
+    { id: "us-3", name: "Chicago", country: "USA", lat: 41.8781, lon: -87.6298 },
+    { id: "us-4", name: "Houston", country: "USA", lat: 29.7604, lon: -95.3698 },
+    { id: "us-5", name: "San Francisco", country: "USA", lat: 37.7749, lon: -122.4194 },
+    { id: "us-6", name: "Phoenix", country: "USA", lat: 33.4484, lon: -112.0740 },
+    { id: "us-7", name: "Philadelphia", country: "USA", lat: 39.9526, lon: -75.1652 },
+    { id: "us-8", name: "Seattle", country: "USA", lat: 47.6062, lon: -122.3321 },
+    { id: "us-9", name: "Boston", country: "USA", lat: 42.3601, lon: -71.0589 },
+    { id: "us-10", name: "Miami", country: "USA", lat: 25.7617, lon: -80.1918 },
+    
+    // China
+    { id: "cn-1", name: "Beijing", country: "China", lat: 39.9042, lon: 116.4074 },
+    { id: "cn-2", name: "Shanghai", country: "China", lat: 31.2304, lon: 121.4737 },
+    { id: "cn-3", name: "Guangzhou", country: "China", lat: 23.1291, lon: 113.2644 },
+    { id: "cn-4", name: "Shenzhen", country: "China", lat: 22.5431, lon: 114.0579 },
+    { id: "cn-5", name: "Chengdu", country: "China", lat: 30.5728, lon: 104.0668 },
+    { id: "cn-6", name: "Wuhan", country: "China", lat: 30.5928, lon: 114.3055 },
+    
+    // Europe
+    { id: "eu-1", name: "London", country: "UK", lat: 51.5074, lon: -0.1278 },
+    { id: "eu-2", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
+    { id: "eu-3", name: "Berlin", country: "Germany", lat: 52.5200, lon: 13.4050 },
+    { id: "eu-4", name: "Madrid", country: "Spain", lat: 40.4168, lon: -3.7038 },
+    { id: "eu-5", name: "Rome", country: "Italy", lat: 41.9028, lon: 12.4964 },
+    { id: "eu-6", name: "Amsterdam", country: "Netherlands", lat: 52.3676, lon: 4.9041 },
+    { id: "eu-7", name: "Barcelona", country: "Spain", lat: 41.3851, lon: 2.1734 },
+    { id: "eu-8", name: "Vienna", country: "Austria", lat: 48.2082, lon: 16.3738 },
+    { id: "eu-9", name: "Munich", country: "Germany", lat: 48.1351, lon: 11.5820 },
+    { id: "eu-10", name: "Milan", country: "Italy", lat: 45.4642, lon: 9.1900 },
+    
+    // Other Asia
+    { id: "as-1", name: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503 },
+    { id: "as-2", name: "Seoul", country: "South Korea", lat: 37.5665, lon: 126.9780 },
+    { id: "as-3", name: "Bangkok", country: "Thailand", lat: 13.7563, lon: 100.5018 },
+    { id: "as-4", name: "Singapore", country: "Singapore", lat: 1.3521, lon: 103.8198 },
+    { id: "as-5", name: "Dubai", country: "UAE", lat: 25.2048, lon: 55.2708 },
+    { id: "as-6", name: "Hong Kong", country: "Hong Kong", lat: 22.3193, lon: 114.1694 },
+    { id: "as-7", name: "Jakarta", country: "Indonesia", lat: -6.2088, lon: 106.8456 },
+    { id: "as-8", name: "Manila", country: "Philippines", lat: 14.5995, lon: 120.9842 },
+    { id: "as-9", name: "Kuala Lumpur", country: "Malaysia", lat: 3.1390, lon: 101.6869 },
+    
+    // Australia & Oceania
+    { id: "au-1", name: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093 },
+    { id: "au-2", name: "Melbourne", country: "Australia", lat: -37.8136, lon: 144.9631 },
+    { id: "au-3", name: "Brisbane", country: "Australia", lat: -27.4698, lon: 153.0251 },
+    { id: "au-4", name: "Perth", country: "Australia", lat: -31.9505, lon: 115.8605 },
+    { id: "au-5", name: "Auckland", country: "New Zealand", lat: -36.8485, lon: 174.7633 },
+    
+    // Middle East
+    { id: "me-1", name: "Istanbul", country: "Turkey", lat: 41.0082, lon: 28.9784 },
+    { id: "me-2", name: "Cairo", country: "Egypt", lat: 30.0444, lon: 31.2357 },
+    { id: "me-3", name: "Tehran", country: "Iran", lat: 35.6892, lon: 51.3890 },
+    { id: "me-4", name: "Riyadh", country: "Saudi Arabia", lat: 24.7136, lon: 46.6753 },
+    
+    // South America
+    { id: "sa-1", name: "São Paulo", country: "Brazil", lat: -23.5505, lon: -46.6333 },
+    { id: "sa-2", name: "Buenos Aires", country: "Argentina", lat: -34.6037, lon: -58.3816 },
+    { id: "sa-3", name: "Rio de Janeiro", country: "Brazil", lat: -22.9068, lon: -43.1729 },
+    { id: "sa-4", name: "Lima", country: "Peru", lat: -12.0464, lon: -77.0428 },
+    
+    // Africa
+    { id: "af-1", name: "Lagos", country: "Nigeria", lat: 6.5244, lon: 3.3792 },
+    { id: "af-2", name: "Johannesburg", country: "South Africa", lat: -26.2041, lon: 28.0473 },
+    { id: "af-3", name: "Nairobi", country: "Kenya", lat: -1.2864, lon: 36.8172 },
+    
+    // Canada
+    { id: "ca-1", name: "Toronto", country: "Canada", lat: 43.6532, lon: -79.3832 },
+    { id: "ca-2", name: "Vancouver", country: "Canada", lat: 49.2827, lon: -123.1207 },
+    { id: "ca-3", name: "Montreal", country: "Canada", lat: 45.5017, lon: -73.5673 },
+  ];
+
+  const searchLocations = (query: string) => {
+    if (!query.trim()) {
+      setSearchResults([]);
+      return;
     }
+    
+    const filtered = cityDatabase.filter(city => 
+      city.name.toLowerCase().includes(query.toLowerCase()) ||
+      city.country.toLowerCase().includes(query.toLowerCase())
+    ).slice(0, 10);
+    
+    setSearchResults(filtered);
   };
 
   const addLocationToCompare = async (result: any) => {
@@ -182,7 +234,7 @@ export const AQIDashboard = () => {
     const mockLocation: AQIData = {
       id: result.id,
       location: result.name,
-      city: result.name.split(",")[0],
+      city: result.name,
       country: result.country,
       coordinates: { lat: result.lat, lon: result.lon },
       aqi: randomLevel.aqi,
@@ -200,6 +252,33 @@ export const AQIDashboard = () => {
     setComparedLocations([...comparedLocations, mockLocation]);
     setSearchQuery("");
     setSearchResults([]);
+    setShowSuggestions(false);
+    setSelectedIndex(-1);
+  };
+  
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setShowSuggestions(true);
+    setSelectedIndex(-1);
+    searchLocations(value);
+  };
+  
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const results = searchQuery ? searchResults : popularCities;
+    
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev < results.length - 1 ? prev + 1 : prev));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter" && selectedIndex >= 0) {
+      e.preventDefault();
+      addLocationToCompare(results[selectedIndex]);
+    } else if (e.key === "Escape") {
+      setShowSuggestions(false);
+      setSelectedIndex(-1);
+    }
   };
 
   const removeComparedLocation = (id: string) => {
@@ -209,17 +288,6 @@ export const AQIDashboard = () => {
   useEffect(() => {
     getUserLocation();
   }, []);
-
-  useEffect(() => {
-    if (searchQuery) {
-      const debounce = setTimeout(() => {
-        searchLocations();
-      }, 500);
-      return () => clearTimeout(debounce);
-    } else {
-      setSearchResults([]);
-    }
-  }, [searchQuery]);
 
   // Prepare comparison chart data
   const comparisonData = [currentLocation, ...comparedLocations].filter(Boolean).map(loc => ({
@@ -267,48 +335,133 @@ export const AQIDashboard = () => {
             
             <div className="flex-1 relative">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search cities to compare (e.g., Mumbai, Bangalore)..."
-                  className="pl-10"
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Type city name to search (e.g., Mumbai, London, Tokyo)..."
+                  className="pl-10 pr-4"
                 />
               </div>
               
-              {searchResults.length > 0 && (
-                <Card className="absolute top-full mt-2 w-full z-10 max-h-80 overflow-y-auto shadow-lg">
+              {showSuggestions && (
+                <Card className="absolute top-full mt-2 w-full z-50 max-h-96 overflow-y-auto shadow-2xl border-2 bg-card">
                   <div className="p-2">
-                    {searchResults.map((result) => (
-                      <button
-                        key={result.id}
-                        onClick={() => addLocationToCompare(result)}
-                        className="w-full px-4 py-3 text-left hover:bg-accent/20 transition-all rounded-lg flex items-center justify-between group"
-                        disabled={comparedLocations.some(loc => loc.id === result.id)}
-                      >
-                        <div className="flex items-center gap-3">
-                          <MapPin className="h-4 w-4 text-primary" />
-                          <div>
-                            <div className="font-medium">{result.name}</div>
-                            <div className="text-xs text-muted-foreground">{result.country}</div>
-                          </div>
+                    {/* Show popular cities when search is empty */}
+                    {!searchQuery && (
+                      <>
+                        <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          Popular Cities
                         </div>
-                        {comparedLocations.some(loc => loc.id === result.id) ? (
-                          <Badge variant="secondary" className="text-xs">Added</Badge>
-                        ) : (
-                          <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                            Click to add
-                          </span>
-                        )}
-                      </button>
-                    ))}
+                        {popularCities.map((city, index) => (
+                          <button
+                            key={city.id}
+                            onClick={() => addLocationToCompare(city)}
+                            className={`w-full px-4 py-3 text-left transition-all rounded-lg flex items-center justify-between group ${
+                              selectedIndex === index ? "bg-primary/10" : "hover:bg-accent/20"
+                            } ${comparedLocations.some(loc => loc.id === city.id) ? "opacity-50 cursor-not-allowed" : ""}`}
+                            disabled={comparedLocations.some(loc => loc.id === city.id)}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <MapPin className="h-4 w-4 text-primary" />
+                              </div>
+                              <div>
+                                <div className="font-medium">{city.name}</div>
+                                <div className="text-xs text-muted-foreground">{city.country}</div>
+                              </div>
+                            </div>
+                            {comparedLocations.some(loc => loc.id === city.id) ? (
+                              <Badge variant="secondary" className="text-xs">✓ Added</Badge>
+                            ) : (
+                              <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                                + Add
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                        <div className="px-4 py-3 text-xs text-center text-muted-foreground border-t mt-2">
+                          💡 Start typing to search from {cityDatabase.length}+ cities worldwide
+                        </div>
+                      </>
+                    )}
+                    
+                    {/* Show search results */}
+                    {searchQuery && searchResults.length > 0 && (
+                      <>
+                        <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''}
+                        </div>
+                        {searchResults.map((result, index) => (
+                          <button
+                            key={result.id}
+                            onClick={() => addLocationToCompare(result)}
+                            className={`w-full px-4 py-3 text-left transition-all rounded-lg flex items-center justify-between group ${
+                              selectedIndex === index ? "bg-primary/10" : "hover:bg-accent/20"
+                            } ${comparedLocations.some(loc => loc.id === result.id) ? "opacity-50 cursor-not-allowed" : ""}`}
+                            disabled={comparedLocations.some(loc => loc.id === result.id)}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <MapPin className="h-4 w-4 text-primary" />
+                              </div>
+                              <div>
+                                <div className="font-medium">
+                                  {result.name.split('').map((char: string, i: number) => {
+                                    const isMatch = result.name.toLowerCase().indexOf(searchQuery.toLowerCase()) <= i && 
+                                                   i < result.name.toLowerCase().indexOf(searchQuery.toLowerCase()) + searchQuery.length;
+                                    return (
+                                      <span key={i} className={isMatch ? "text-primary font-bold" : ""}>
+                                        {char}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                                <div className="text-xs text-muted-foreground">{result.country}</div>
+                              </div>
+                            </div>
+                            {comparedLocations.some(loc => loc.id === result.id) ? (
+                              <Badge variant="secondary" className="text-xs">✓ Added</Badge>
+                            ) : (
+                              <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                                + Add
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </>
+                    )}
+                    
+                    {/* No results message */}
+                    {searchQuery && searchResults.length === 0 && (
+                      <div className="p-8 text-center">
+                        <div className="text-4xl mb-3">🔍</div>
+                        <div className="font-medium mb-1">No cities found</div>
+                        <div className="text-sm text-muted-foreground">
+                          No results for "{searchQuery}". Try another city name.
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </Card>
-              )}
-              
-              {searchQuery && searchResults.length === 0 && !searchLoading && (
-                <Card className="absolute top-full mt-2 w-full z-10 p-4 text-center text-muted-foreground">
-                  No cities found matching "{searchQuery}"
+                  
+                  {/* Keyboard hints */}
+                  <div className="border-t bg-muted/30 px-4 py-2 flex items-center gap-4 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <kbd className="px-2 py-0.5 bg-background rounded border">↑↓</kbd>
+                      <span>Navigate</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <kbd className="px-2 py-0.5 bg-background rounded border">Enter</kbd>
+                      <span>Select</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <kbd className="px-2 py-0.5 bg-background rounded border">Esc</kbd>
+                      <span>Close</span>
+                    </div>
+                  </div>
                 </Card>
               )}
             </div>
