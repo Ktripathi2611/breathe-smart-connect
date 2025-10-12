@@ -108,15 +108,58 @@ export const AQIDashboard = () => {
     
     setSearchLoading(true);
     try {
-      // Mock search results - in production, this would query a geocoding API
-      const mockResults = [
-        { id: "1", name: "Mumbai, India", lat: 19.0760, lon: 72.8777, country: "India" },
-        { id: "2", name: "Bangalore, India", lat: 12.9716, lon: 77.5946, country: "India" },
-        { id: "3", name: "Kolkata, India", lat: 22.5726, lon: 88.3639, country: "India" },
-        { id: "4", name: "Chennai, India", lat: 13.0827, lon: 80.2707, country: "India" },
-      ].filter(loc => loc.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      // Comprehensive city database
+      const cityDatabase = [
+        // India
+        { id: "in-1", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
+        { id: "in-2", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
+        { id: "in-3", name: "Bangalore", country: "India", lat: 12.9716, lon: 77.5946 },
+        { id: "in-4", name: "Kolkata", country: "India", lat: 22.5726, lon: 88.3639 },
+        { id: "in-5", name: "Chennai", country: "India", lat: 13.0827, lon: 80.2707 },
+        { id: "in-6", name: "Hyderabad", country: "India", lat: 17.3850, lon: 78.4867 },
+        { id: "in-7", name: "Pune", country: "India", lat: 18.5204, lon: 73.8567 },
+        { id: "in-8", name: "Ahmedabad", country: "India", lat: 23.0225, lon: 72.5714 },
+        { id: "in-9", name: "Jaipur", country: "India", lat: 26.9124, lon: 75.7873 },
+        { id: "in-10", name: "Lucknow", country: "India", lat: 26.8467, lon: 80.9462 },
+        
+        // USA
+        { id: "us-1", name: "New York", country: "USA", lat: 40.7128, lon: -74.0060 },
+        { id: "us-2", name: "Los Angeles", country: "USA", lat: 34.0522, lon: -118.2437 },
+        { id: "us-3", name: "Chicago", country: "USA", lat: 41.8781, lon: -87.6298 },
+        { id: "us-4", name: "Houston", country: "USA", lat: 29.7604, lon: -95.3698 },
+        { id: "us-5", name: "San Francisco", country: "USA", lat: 37.7749, lon: -122.4194 },
+        
+        // China
+        { id: "cn-1", name: "Beijing", country: "China", lat: 39.9042, lon: 116.4074 },
+        { id: "cn-2", name: "Shanghai", country: "China", lat: 31.2304, lon: 121.4737 },
+        { id: "cn-3", name: "Guangzhou", country: "China", lat: 23.1291, lon: 113.2644 },
+        { id: "cn-4", name: "Shenzhen", country: "China", lat: 22.5431, lon: 114.0579 },
+        
+        // Europe
+        { id: "eu-1", name: "London", country: "UK", lat: 51.5074, lon: -0.1278 },
+        { id: "eu-2", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
+        { id: "eu-3", name: "Berlin", country: "Germany", lat: 52.5200, lon: 13.4050 },
+        { id: "eu-4", name: "Madrid", country: "Spain", lat: 40.4168, lon: -3.7038 },
+        { id: "eu-5", name: "Rome", country: "Italy", lat: 41.9028, lon: 12.4964 },
+        
+        // Other Asia
+        { id: "as-1", name: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503 },
+        { id: "as-2", name: "Seoul", country: "South Korea", lat: 37.5665, lon: 126.9780 },
+        { id: "as-3", name: "Bangkok", country: "Thailand", lat: 13.7563, lon: 100.5018 },
+        { id: "as-4", name: "Singapore", country: "Singapore", lat: 1.3521, lon: 103.8198 },
+        { id: "as-5", name: "Dubai", country: "UAE", lat: 25.2048, lon: 55.2708 },
+        
+        // Australia
+        { id: "au-1", name: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093 },
+        { id: "au-2", name: "Melbourne", country: "Australia", lat: -37.8136, lon: 144.9631 },
+      ];
       
-      setSearchResults(mockResults);
+      const filtered = cityDatabase.filter(city => 
+        city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        city.country.toLowerCase().includes(searchQuery.toLowerCase())
+      ).slice(0, 8);
+      
+      setSearchResults(filtered);
     } catch (error) {
       console.error("Error searching locations:", error);
     } finally {
@@ -234,17 +277,38 @@ export const AQIDashboard = () => {
               </div>
               
               {searchResults.length > 0 && (
-                <Card className="absolute top-full mt-2 w-full z-10 max-h-64 overflow-y-auto">
-                  {searchResults.map((result) => (
-                    <button
-                      key={result.id}
-                      onClick={() => addLocationToCompare(result)}
-                      className="w-full px-4 py-3 text-left hover:bg-accent/10 transition-colors border-b last:border-b-0"
-                    >
-                      <div className="font-medium">{result.name}</div>
-                      <div className="text-sm text-muted-foreground">{result.country}</div>
-                    </button>
-                  ))}
+                <Card className="absolute top-full mt-2 w-full z-10 max-h-80 overflow-y-auto shadow-lg">
+                  <div className="p-2">
+                    {searchResults.map((result) => (
+                      <button
+                        key={result.id}
+                        onClick={() => addLocationToCompare(result)}
+                        className="w-full px-4 py-3 text-left hover:bg-accent/20 transition-all rounded-lg flex items-center justify-between group"
+                        disabled={comparedLocations.some(loc => loc.id === result.id)}
+                      >
+                        <div className="flex items-center gap-3">
+                          <MapPin className="h-4 w-4 text-primary" />
+                          <div>
+                            <div className="font-medium">{result.name}</div>
+                            <div className="text-xs text-muted-foreground">{result.country}</div>
+                          </div>
+                        </div>
+                        {comparedLocations.some(loc => loc.id === result.id) ? (
+                          <Badge variant="secondary" className="text-xs">Added</Badge>
+                        ) : (
+                          <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                            Click to add
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </Card>
+              )}
+              
+              {searchQuery && searchResults.length === 0 && !searchLoading && (
+                <Card className="absolute top-full mt-2 w-full z-10 p-4 text-center text-muted-foreground">
+                  No cities found matching "{searchQuery}"
                 </Card>
               )}
             </div>
@@ -360,41 +424,124 @@ export const AQIDashboard = () => {
               </Card>
             </div>
 
-            {/* Compared Location Cards */}
+            {/* Compared Location Cards - Enhanced */}
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {comparedLocations.map((loc) => (
-                <Card key={loc.id} className="p-6 space-y-4 relative">
+                <Card key={loc.id} className="p-6 space-y-6 relative hover-lift border-2">
                   <button
                     onClick={() => removeComparedLocation(loc.id)}
-                    className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
+                    className="absolute top-4 right-4 text-muted-foreground hover:text-destructive transition-colors"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                   
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-lg">{loc.city}</h4>
-                    <Badge className={loc.color}>{loc.level}</Badge>
-                  </div>
-                  
-                  <div className="flex items-center justify-center">
-                    <div className={`w-20 h-20 ${loc.color} rounded-full flex items-center justify-center`}>
-                      <span className="text-2xl font-bold text-white">{loc.aqi}</span>
+                  {/* Header */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="h-5 w-5 text-primary mt-1" />
+                      <div>
+                        <h4 className="font-bold text-xl">{loc.city}</h4>
+                        <p className="text-sm text-muted-foreground">{loc.country}</p>
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-2 text-center text-sm">
+                  {/* AQI Display */}
+                  <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-muted-foreground">PM2.5</div>
-                      <div className="font-semibold">{loc.pm25}</div>
+                      <Badge className={`${loc.color} text-white border-0`}>{loc.level}</Badge>
+                      <p className="text-xs text-muted-foreground mt-1">Air Quality</p>
                     </div>
-                    <div>
-                      <div className="text-muted-foreground">PM10</div>
-                      <div className="font-semibold">{loc.pm10}</div>
+                    <div className={`w-24 h-24 ${loc.color} rounded-2xl flex items-center justify-center shadow-lg`}>
+                      <div className="text-center">
+                        <div className="text-3xl font-bold text-white">{loc.aqi}</div>
+                        <div className="text-xs text-white/80">AQI</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-muted-foreground">NO₂</div>
-                      <div className="font-semibold">{loc.no2}</div>
+                  </div>
+                  
+                  {/* Detailed Stats */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-2">
+                        <Wind className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-medium">PM2.5</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.pm25}</div>
+                        <div className="text-xs text-muted-foreground">µg/m³</div>
+                      </div>
                     </div>
+                    
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-2">
+                        <CloudRain className="h-4 w-4 text-accent" />
+                        <span className="text-sm font-medium">PM10</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.pm10}</div>
+                        <div className="text-xs text-muted-foreground">µg/m³</div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 text-orange-500" />
+                        <span className="text-sm font-medium">NO₂</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.no2}</div>
+                        <div className="text-xs text-muted-foreground">ppb</div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-4 w-4 text-green-500" />
+                        <span className="text-sm font-medium">O₃</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.o3}</div>
+                        <div className="text-xs text-muted-foreground">ppb</div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-2">
+                        <Wind className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm font-medium">SO₂</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.so2}</div>
+                        <div className="text-xs text-muted-foreground">ppb</div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between py-2">
+                      <div className="flex items-center gap-2">
+                        <CloudRain className="h-4 w-4 text-purple-500" />
+                        <span className="text-sm font-medium">CO</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold">{loc.co}</div>
+                        <div className="text-xs text-muted-foreground">ppm</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Health Recommendation */}
+                  <div className="bg-secondary/30 rounded-lg p-3">
+                    <p className="text-xs text-muted-foreground">
+                      {loc.aqi <= 50 && "✓ Safe for outdoor activities"}
+                      {loc.aqi > 50 && loc.aqi <= 100 && "⚠️ Sensitive groups should limit prolonged outdoor exposure"}
+                      {loc.aqi > 100 && loc.aqi <= 200 && "⚠️ Everyone should limit outdoor activities"}
+                      {loc.aqi > 200 && "❌ Avoid all outdoor activities"}
+                    </p>
+                  </div>
+                  
+                  {/* Timestamp */}
+                  <div className="text-xs text-muted-foreground text-center pt-2 border-t">
+                    Updated: {new Date(loc.lastUpdated).toLocaleTimeString()}
                   </div>
                 </Card>
               ))}
