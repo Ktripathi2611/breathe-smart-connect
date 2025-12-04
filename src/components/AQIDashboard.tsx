@@ -333,7 +333,7 @@ export const AQIDashboard = () => {
               {gettingLocation ? "Getting Location..." : "Use My Location"}
             </Button>
             
-            <div className="flex-1 relative">
+            <div className="flex-1 relative z-40">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input
@@ -348,7 +348,7 @@ export const AQIDashboard = () => {
               </div>
               
               {showSuggestions && (
-                <Card className="absolute top-full mt-2 w-full z-50 max-h-96 overflow-y-auto shadow-2xl border-2 bg-card">
+                <Card className="absolute top-full left-0 right-0 mt-2 z-[100] max-h-96 overflow-y-auto shadow-2xl border-2 bg-card">
                   <div className="p-2">
                     {/* Show popular cities when search is empty */}
                     {!searchQuery && (
