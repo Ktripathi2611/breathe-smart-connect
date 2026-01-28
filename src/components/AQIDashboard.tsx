@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Activity, Wind, CloudRain, AlertTriangle, MapPin, Search, X, TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,14 @@ interface AQIData {
   lastUpdated: string;
 }
 
+interface City {
+  id: string;
+  name: string;
+  country: string;
+  lat: number;
+  lon: number;
+}
+
 const aqiScale = [
   { range: "0–50", level: "Good", risk: "Minimal health risk", color: "bg-green-500" },
   { range: "51–100", level: "Moderate", risk: "Sensitive groups should limit outdoor activity", color: "bg-yellow-500" },
@@ -46,7 +54,7 @@ export const AQIDashboard = () => {
   const [currentLocation, setCurrentLocation] = useState<AQIData | null>(null);
   const [comparedLocations, setComparedLocations] = useState<AQIData[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<City[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
@@ -54,37 +62,14 @@ export const AQIDashboard = () => {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   
   // Popular cities to show when search is empty
-  const popularCities = [
+  const popularCities: City[] = [
     { id: "pop-1", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
     { id: "pop-2", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
     { id: "pop-3", name: "Beijing", country: "China", lat: 39.9042, lon: 116.4074 },
     { id: "pop-4", name: "Los Angeles", country: "USA", lat: 34.0522, lon: -118.2437 },
   ];
 
-  // Get user's current location
-  const getUserLocation = () => {
-    setGettingLocation(true);
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          fetchAQIByCoordinates(position.coords.latitude, position.coords.longitude);
-          setGettingLocation(false);
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          // Fallback to Delhi coordinates
-          fetchAQIByCoordinates(28.6139, 77.2090);
-          setGettingLocation(false);
-        }
-      );
-    } else {
-      // Fallback to Delhi
-      fetchAQIByCoordinates(28.6139, 77.2090);
-      setGettingLocation(false);
-    }
-  };
-
-  const fetchAQIByCoordinates = async (lat: number, lon: number) => {
+  const fetchAQIByCoordinates = useCallback(async (lat: number, lon: number) => {
     setLoading(true);
     try {
       const mockData: AQIData = {
@@ -111,10 +96,33 @@ export const AQIDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Get user's current location
+  const getUserLocation = useCallback(() => {
+    setGettingLocation(true);
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          fetchAQIByCoordinates(position.coords.latitude, position.coords.longitude);
+          setGettingLocation(false);
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          // Fallback to Delhi coordinates
+          fetchAQIByCoordinates(28.6139, 77.2090);
+          setGettingLocation(false);
+        }
+      );
+    } else {
+      // Fallback to Delhi
+      fetchAQIByCoordinates(28.6139, 77.2090);
+      setGettingLocation(false);
+    }
+  }, [fetchAQIByCoordinates]);
 
   // Comprehensive city database
-  const cityDatabase = [
+  const cityDatabase: City[] = [
     // India
     { id: "in-1", name: "Mumbai", country: "India", lat: 19.0760, lon: 72.8777 },
     { id: "in-2", name: "Delhi", country: "India", lat: 28.6139, lon: 77.2090 },
@@ -219,7 +227,7 @@ export const AQIDashboard = () => {
     setSearchResults(filtered);
   };
 
-  const addLocationToCompare = async (result: any) => {
+  const addLocationToCompare = async (result: City) => {
     if (comparedLocations.find(loc => loc.id === result.id)) return;
     
     const aqiLevels = [
@@ -287,7 +295,7 @@ export const AQIDashboard = () => {
 
   useEffect(() => {
     getUserLocation();
-  }, []);
+  }, [getUserLocation]);
 
   // Prepare comparison chart data
   const comparisonData = [currentLocation, ...comparedLocations].filter(Boolean).map(loc => ({
