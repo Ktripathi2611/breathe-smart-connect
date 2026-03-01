@@ -40,9 +40,10 @@ const AIAssistant = () => {
       if (data?.message) {
         setMessages((prev) => [...prev, { role: "assistant", content: data.message }]);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error:", error);
-      toast.error(error.message || "Failed to get response. Please try again.");
+      const errorMessage = error instanceof Error ? error.message : "Failed to get response. Please try again.";
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }

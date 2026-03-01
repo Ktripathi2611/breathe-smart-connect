@@ -7,8 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { Database } from "@/integrations/supabase/types";
+import { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { format } from "date-fns";
+
+type HealthLogEntry = Database['public']['Tables']['health_logs']['Row'];
 
 const symptoms = [
   { id: "cough", label: "Cough" },
@@ -20,11 +24,11 @@ const symptoms = [
 ];
 
 const HealthLog = () => {
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<HealthLogEntry[]>([]);
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     checkUser();
